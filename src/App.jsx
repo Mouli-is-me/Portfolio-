@@ -117,6 +117,14 @@ function SectionHeading({ eyebrow, title, index }) {
   )
 }
 
+function BrandMark({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 40 32" fill="none" aria-hidden="true">
+      <path d="M3 28V4l9.5 12L22 4v24M18 28V4l9.5 12L37 4v24" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="miter" />
+    </svg>
+  )
+}
+
 function App() {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
@@ -186,8 +194,7 @@ function App() {
       <div className="scroll-progress" style={{ width: `${progress}%` }} />
       <header className="topbar">
         <button className="brand" onClick={() => scrollTo('home')} aria-label="Go to home">
-          <span>M</span>
-          <span>M</span>
+          <BrandMark className="brand-mark" />
         </button>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map(([label, id]) => (
@@ -205,7 +212,7 @@ function App() {
               <span className="menu-lines" />
             </SheetTrigger>
             <SheetContent side="right" className="mobile-sheet">
-              <div className="sheet-brand">M/M</div>
+              <div className="sheet-brand"><BrandMark className="brand-mark" /></div>
               <nav aria-label="Mobile navigation">
                 {navItems.map(([label, id], index) => (
                   <SheetClose key={id} className="mobile-nav-link" onClick={() => scrollTo(id)}>
@@ -412,7 +419,7 @@ function App() {
       </main>
 
       <footer>
-        <button className="brand footer-brand" onClick={() => scrollTo('home')} aria-label="Back to top"><span>M</span><span>M</span></button>
+        <button className="brand footer-brand" onClick={() => scrollTo('home')} aria-label="Back to top"><BrandMark className="brand-mark" /></button>
         <p>© {new Date().getFullYear()} Mouleeswaran M</p>
         <p>Code. Create. Innovate.</p>
       </footer>
