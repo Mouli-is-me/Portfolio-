@@ -260,6 +260,7 @@ function App() {
   const [projectFilter, setProjectFilter] = useState('All')
   const [progress, setProgress] = useState(0)
   const [showTop, setShowTop] = useState(false)
+  const [navHidden, setNavHidden] = useState(false)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
@@ -283,10 +284,24 @@ function App() {
   }, [reduceMotion])
 
   useEffect(() => {
+    let previousScrollY = window.scrollY
     const onScroll = () => {
+      const currentScrollY = window.scrollY
       const max = document.documentElement.scrollHeight - window.innerHeight
       setProgress(max > 0 ? (window.scrollY / max) * 100 : 0)
-      setShowTop(window.scrollY > 700)
+      setShowTop(currentScrollY > 700)
+
+      const scrollDelta = currentScrollY - previousScrollY
+      if (currentScrollY < 80) {
+        setNavHidden(false)
+        previousScrollY = currentScrollY
+      } else if (scrollDelta > 6) {
+        setNavHidden(true)
+        previousScrollY = currentScrollY
+      } else if (scrollDelta < -6) {
+        setNavHidden(false)
+        previousScrollY = currentScrollY
+      }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -319,7 +334,7 @@ function App() {
     <div className="site-shell">
       <FlowingMesh />
       <div className="scroll-progress" style={{ width: `${progress}%` }} />
-      <header className="topbar">
+      <header className={`topbar${navHidden ? ' topbar-hidden' : ''}`}>
         <button className="brand" onClick={() => scrollTo('home')} aria-label="Go to home">
           <BrandMark className="brand-mark" />
         </button>

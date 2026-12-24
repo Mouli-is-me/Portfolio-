@@ -2,7 +2,8 @@
 .flowing-mesh { position:fixed; z-index:-1; inset:0; width:100%; height:100%; pointer-events:none; }
 main, footer { position:relative; z-index:1; }
 .scroll-progress { position:fixed; z-index:100; top:0; left:0; height:3px; background:var(--foreground); }
-.topbar { position:fixed; z-index:90; top:0; left:0; right:0; height:72px; display:grid; grid-template-columns:96px 1fr 96px; align-items:center; border-bottom:1px solid var(--border); background:color-mix(in srgb,var(--background) 92%,transparent); backdrop-filter:blur(10px); }
+.topbar { position:fixed; z-index:90; top:0; left:0; right:0; height:72px; display:grid; grid-template-columns:96px 1fr 96px; align-items:center; border-bottom:1px solid var(--border); background:color-mix(in srgb,var(--background) 92%,transparent); backdrop-filter:blur(10px); transition:transform 220ms ease,visibility 0s; }
+.topbar-hidden { transform:translateY(-100%); visibility:hidden; pointer-events:none; transition:transform 220ms ease,visibility 0s linear 220ms; }
 .brand { width:72px; height:72px; border:0; border-right:1px solid var(--border); background:var(--foreground); color:var(--background); display:flex; align-items:center; justify-content:center; }
 .brand-mark { display:block; width:32px; height:26px; }
 .desktop-nav { justify-self:center; display:flex; height:100%; align-items:stretch; }
