@@ -30,16 +30,7 @@ const navItems = [
 ]
 
 const projects = [
-  {
-    name: 'WriteWise AI',
-    status: 'Ongoing',
-    category: 'Software',
-    description: 'An AI-powered writing assistant focused on helping users improve writing quality, clarity, and progress through an interactive web experience.',
-    tech: ['React', 'AI', 'Web App', 'JavaScript'],
-    live: 'https://frontend-indol-five-37.vercel.app/progress',
-    featured: true,
-    progress: 'Ongoing development of the writing interface, AI-assisted features, and progress tracking experience.',
-  },
+
   {
     name: 'Skill Bridge',
     status: 'Ongoing',
@@ -79,6 +70,16 @@ const projects = [
     live: 'https://atelier-ai-rkj6.onrender.com/',
     featured: false,
     progress: 'Completed and available as a live application.',
+  },
+  {
+    name: 'WriteWise AI',
+    status: 'Ongoing',
+    category: 'Software',
+    description: 'An AI-powered writing assistant focused on helping users improve writing quality, clarity, and progress through an interactive web experience.',
+    tech: ['React', 'AI', 'Web App', 'JavaScript'],
+    live: 'https://frontend-indol-five-37.vercel.app/progress',
+    featured: true,
+    progress: 'Ongoing development of the writing interface, AI-assisted features, and progress tracking experience.',
   },
 ]
 
