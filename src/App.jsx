@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
@@ -125,6 +125,131 @@ function BrandMark({ className = '' }) {
   )
 }
 
+function FlowingMesh() {
+  const canvasRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (!canvas || !context) return
+
+    let width = 0
+    let height = 0
+    let frame = 0
+    let nodes = []
+    const pointer = { x: -1000, y: -1000 }
+
+    const buildNodes = () => {
+      const spacing = width < 780 ? 52 : 64
+      nodes = []
+      for (let y = -spacing; y < height + spacing; y += spacing) {
+        for (let x = -spacing; x < width + spacing; x += spacing) {
+          const row = Math.round(y / spacing)
+          const column = Math.round(x / spacing)
+          nodes.push({
+            x,
+            y,
+            originX: x,
+            originY: y,
+            phase: (row * 12 + column * 7) * 0.17,
+          })
+        }
+      }
+    }
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+      buildNodes()
+      if (reduceMotion) draw(0)
+    }
+
+    const onPointerMove = (event) => {
+      pointer.x = event.clientX
+      pointer.y = event.clientY
+    }
+
+    const onPointerLeave = () => {
+      pointer.x = -1000
+      pointer.y = -1000
+    }
+
+    const draw = (time) => {
+      context.clearRect(0, 0, width, height)
+      const styles = getComputedStyle(document.documentElement)
+      const foreground = styles.getPropertyValue('--foreground').trim()
+      const seconds = time * 0.00018
+      const maxDistance = width < 780 ? 74 : 92
+
+      nodes.forEach((node) => {
+        const waveX = Math.sin(seconds * 2.2 + node.phase) * 5
+        const waveY = Math.cos(seconds * 1.8 + node.phase * 1.3) * 5
+        node.x = node.originX + waveX
+        node.y = node.originY + waveY
+
+        const dx = node.x - pointer.x
+        const dy = node.y - pointer.y
+        const pointerDistance = Math.hypot(dx, dy)
+        if (pointerDistance < 120) {
+          const push = (120 - pointerDistance) * 0.018
+          node.x += (dx / Math.max(pointerDistance, 1)) * push * 8
+          node.y += (dy / Math.max(pointerDistance, 1)) * push * 8
+        }
+      })
+
+      context.lineWidth = 0.65
+      for (let i = 0; i < nodes.length; i += 1) {
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const dx = nodes[i].x - nodes[j].x
+          const dy = nodes[i].y - nodes[j].y
+          if (Math.abs(dx) > maxDistance || Math.abs(dy) > maxDistance) continue
+          const distance = Math.hypot(dx, dy)
+          if (distance < maxDistance) {
+            context.strokeStyle = `${foreground}${Math.round((1 - distance / maxDistance) * 22).toString(16).padStart(2, '0')}`
+            context.beginPath()
+            context.moveTo(nodes[i].x, nodes[i].y)
+            context.lineTo(nodes[j].x, nodes[j].y)
+            context.stroke()
+          }
+        }
+      }
+
+      context.fillStyle = foreground
+      nodes.forEach((node) => {
+        context.globalAlpha = 0.38
+        context.beginPath()
+        context.arc(node.x, node.y, 1.15, 0, Math.PI * 2)
+        context.fill()
+      })
+      context.globalAlpha = 1
+      if (!reduceMotion) frame = requestAnimationFrame(draw)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onPointerLeave)
+    if (reduceMotion) draw(0)
+    else frame = requestAnimationFrame(draw)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave)
+    }
+  }, [reduceMotion])
+
+  return <canvas ref={canvasRef} className="flowing-mesh" aria-hidden="true" />
+}
+
 function App() {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
@@ -191,6 +316,7 @@ function App() {
 
   return (
     <div className="site-shell">
+      <FlowingMesh />
       <div className="scroll-progress" style={{ width: `${progress}%` }} />
       <header className="topbar">
         <button className="brand" onClick={() => scrollTo('home')} aria-label="Go to home">
